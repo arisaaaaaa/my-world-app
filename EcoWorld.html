@@ -1,0 +1,102 @@
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+/* ================= DATA ================= */
+var TIPS=[
+  {id:1,text:"Turn off lights when leaving a room.",category:"Energy",icon:"💡"},
+  {id:2,text:"Take shorter showers to save water.",category:"Water",icon:"🚿"}
+];
+
+var FACTS=[
+  {id:1,q:"How much water is drinkable?",a:"3%",options:["3%","25%","50%","10%"]},
+];
+
+/* ================= STATE ================= */
+var state={
+  tab:"home",
+  points:0,
+  tipIndex:0,
+  selectedAnswer:null
+};
+
+/* ================= HELPERS ================= */
+function showToast(msg){
+  alert(msg); // simple but reliable
+}
+
+function addPoints(p){
+  state.points+=p;
+  document.getElementById("points-display").textContent="⭐ "+state.points;
+}
+
+/* ================= NAV ================= */
+function setTab(t){
+  state.tab=t;
+  render();
+}
+
+/* ================= RENDER ================= */
+function render(){
+  updateNav();
+  updateContent();
+}
+
+function updateNav(){
+  document.getElementById("nav").innerHTML=`
+    <button onclick="setTab('home')">Home</button>
+    <button onclick="setTab('tips')">Tips</button>
+    <button onclick="setTab('facts')">Facts</button>
+  `;
+}
+
+function updateContent(){
+  var c=document.getElementById("content");
+
+  if(state.tab==="home"){
+    c.innerHTML=`<h2>Welcome 🌿</h2>`;
+  }
+
+  if(state.tab==="tips"){
+    let tip=TIPS[state.tipIndex];
+    c.innerHTML=`
+      <h3>${tip.icon} ${tip.category}</h3>
+      <p>${tip.text}</p>
+      <button onclick="readTip()">Mark Read (+10)</button>
+    `;
+  }
+
+  if(state.tab==="facts"){
+    let f=FACTS[0];
+    c.innerHTML=`
+      <h3>${f.q}</h3>
+      ${f.options.map(o=>`<button onclick="answer('${o}')">${o}</button>`).join("")}
+    `;
+  }
+}
+
+/* ================= ACTIONS ================= */
+function readTip(){
+  addPoints(10);
+  showToast("Tip read!");
+}
+
+function answer(opt){
+  let f=FACTS[0];
+  if(opt===f.a){
+    addPoints(30);
+    showToast("Correct!");
+  }else{
+    showToast("Wrong!");
+  }
+}
+
+/* ================= GLOBAL FIX ================= */
+window.setTab=setTab;
+window.readTip=readTip;
+window.answer=answer;
+
+/* ================= INIT ================= */
+render();
+
+});
+</script>
